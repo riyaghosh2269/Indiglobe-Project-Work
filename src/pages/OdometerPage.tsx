@@ -24,6 +24,8 @@ const OdometerPage = () => {
   const [isUploaded, setIsUploaded] =
     useState<boolean>(false);
 
+  const [isUploading, setIsUploading] = useState(false);
+
   const form = useForm({
     defaultValues: {
       odometerImage: null as File | null,
@@ -41,6 +43,32 @@ const OdometerPage = () => {
       // be added later.
     },
   });
+
+  const handleUpload = async (
+    odometerImage: File
+  ) => {
+    setIsUploading(true);
+
+    try {
+      await new Promise((res, rej) => {
+        setTimeout(() => {
+          Math.random() > 0.5
+            ? res("")
+            : rej();
+        }, 2000);
+      }).then(() => {
+        saveOdometerImage(
+          odometerImage
+        );
+
+        setIsUploaded(true);
+      });
+    } catch {
+      setIsUploaded(false);
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   useEffect(() => {
     return () => {
@@ -194,12 +222,12 @@ const OdometerPage = () => {
 
               {field.state.meta.errors.length >
                 0 && (
-                <p className="mt-2 text-sm text-red-500">
-                  {String(
-                    field.state.meta.errors[0]
-                  )}
-                </p>
-              )}
+                  <p className="mt-2 text-sm text-red-500">
+                    {String(
+                      field.state.meta.errors[0]
+                    )}
+                  </p>
+                )}
             </>
           )}
         </form.Field>
@@ -267,18 +295,18 @@ const OdometerPage = () => {
             <button
               type="button"
               disabled={
-                !odometerImage || isUploaded
+                !odometerImage ||
+                isUploaded ||
+                isUploading
               }
-              onClick={() => {
+              onClick={async () => {
                 if (!odometerImage) {
                   return;
                 }
 
-                saveOdometerImage(
+                await handleUpload(
                   odometerImage
                 );
-
-                setIsUploaded(true);
               }}
               className={cn(
                 "mt-6",
@@ -290,26 +318,30 @@ const OdometerPage = () => {
                 "sm:text-lg",
 
                 odometerImage &&
-                  !isUploaded && [
-                    "bg-emerald-600",
-                    "text-white",
-                    "shadow-md",
-                    "hover:bg-emerald-700",
-                    "hover:shadow-lg",
-                    "active:scale-[0.98]",
-                  ],
+                !isUploaded &&
+                !isUploading && [
+                  "bg-emerald-600",
+                  "text-white",
+                  "shadow-md",
+                  "hover:bg-emerald-700",
+                  "hover:shadow-lg",
+                  "active:scale-[0.98]",
+                ],
 
                 (!odometerImage ||
-                  isUploaded) && [
+                  isUploaded ||
+                  isUploading) && [
                   "cursor-not-allowed",
                   "bg-slate-300",
                   "text-slate-500",
                 ]
               )}
             >
-              {isUploaded
-                ? "Odometer Uploaded"
-                : "Upload"}
+              {isUploading
+                ? "Please Wait..."
+                : isUploaded
+                  ? "Odometer Uploaded"
+                  : "Upload"}
             </button>
           )}
         </form.Subscribe>
@@ -343,6 +375,7 @@ const OdometerPage = () => {
               type="submit"
               disabled={
                 !isUploaded ||
+                isUploading ||
                 isSubmitting ||
                 completedStep >= 2
               }
@@ -356,17 +389,19 @@ const OdometerPage = () => {
                 "sm:text-lg",
 
                 isUploaded &&
-                  !isSubmitting &&
-                  completedStep < 2 && [
-                    "bg-blue-600",
-                    "text-white",
-                    "shadow-md",
-                    "hover:bg-blue-700",
-                    "hover:shadow-lg",
-                    "active:scale-[0.98]",
-                  ],
+                !isUploading &&
+                !isSubmitting &&
+                completedStep < 2 && [
+                  "bg-blue-600",
+                  "text-white",
+                  "shadow-md",
+                  "hover:bg-blue-700",
+                  "hover:shadow-lg",
+                  "active:scale-[0.98]",
+                ],
 
                 (!isUploaded ||
+                  isUploading ||
                   isSubmitting ||
                   completedStep >= 2) && [
                   "cursor-not-allowed",
@@ -375,9 +410,7 @@ const OdometerPage = () => {
                 ]
               )}
             >
-              {completedStep >= 2
-                ? "Step Completed"
-                : isSubmitting
+              {isSubmitting
                   ? "Please Wait..."
                   : "Next"}
             </button>

@@ -19,6 +19,8 @@ type AppContextType = {
   saveOdometerImage: (file: File) => void;
 
   completeStep: (step: number) => void;
+
+  resetDay:()=>void;
 };
 
 type AppProviderProps = {
@@ -33,7 +35,11 @@ export const AppProvider = ({
   children,
 }: AppProviderProps) => {
   const [hasStartedDay, setHasStartedDay] =
-    useState(false);
+    useState<boolean>(()=>{
+      return(
+        localStorage.getItem("hasStartedDay")==="true"
+      );
+    });
 
   const [selfie, setSelfie] =
     useState<File | null>(null);
@@ -42,10 +48,14 @@ export const AppProvider = ({
     useState<File | null>(null);
 
   const [completedStep, setCompletedStep] =
-    useState<number>(0);
+    useState<number>(()=>{
+      const savedStep=localStorage.getItem("completedStep");
+      return savedStep?Number(savedStep):0;
+    });
 
   const startDay = () => {
     setHasStartedDay(true);
+    localStorage.setItem("hasStartedDay","true");
   };
 
   const saveSelfie = (file: File) => {
@@ -58,7 +68,18 @@ export const AppProvider = ({
 
   const completeStep = (step: number) => {
     setCompletedStep(step);
+    localStorage.setItem("completedStep",step.toString());
   };
+  const resetDay = () => {
+  setHasStartedDay(false);
+  setCompletedStep(0);
+
+  setSelfie(null);
+  setOdometerImage(null);
+
+  localStorage.removeItem("hasStartedDay");
+  localStorage.removeItem("completedStep");
+};
 
   return (
     <AppContext.Provider
@@ -72,6 +93,7 @@ export const AppProvider = ({
         saveSelfie,
         saveOdometerImage,
         completeStep,
+        resetDay,
       }}
     >
       {children}

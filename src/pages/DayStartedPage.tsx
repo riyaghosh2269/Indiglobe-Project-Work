@@ -7,12 +7,17 @@ const DayStartedPage = () => {
   const {
     completedStep,
     completeStep,
+    resetDay,
   } = useAppContext();
 
   const handleContinue = () => {
     completeStep(3);
 
     // Next page/dashboard can be added later.
+  };
+
+  const handleReturnHome = () => {
+    resetDay();
   };
 
   return (
@@ -127,6 +132,28 @@ const DayStartedPage = () => {
           {completedStep >= 3
             ? "Completed"
             : "Continue"}
+        </button>
+
+        {/* Return to Home Button */}
+
+        <button
+          type="button"
+          onClick={handleReturnHome}
+          className={cn(
+            "mt-4",
+            "w-full",
+            "rounded-xl",
+            "border-2 border-blue-600",
+            "px-6 py-3.5",
+            "font-semibold",
+            "text-blue-600",
+            "transition-all duration-200",
+            "hover:bg-blue-50",
+            "active:scale-[0.98]",
+            "sm:text-lg"
+          )}
+        >
+          Return to Home
         </button>
       </div>
     </main>
