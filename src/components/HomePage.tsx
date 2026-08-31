@@ -12,15 +12,15 @@ import { medicalRepImage } from "../utils/constants";
 const getGreeting = () => {
   const currentHour = new Date().getHours();
 
-  if (currentHour < 12) {
+  if (currentHour < 12 && currentHour > 4) {
     return "Good Morning";
   }
 
-  if (currentHour < 17) {
+  if (currentHour < 17 && currentHour > 12) {
     return "Good Afternoon";
   }
 
-  if (currentHour < 21) {
+  if (currentHour < 21 && currentHour > 4) {
     return "Good Evening";
   }
 
@@ -100,7 +100,9 @@ const HomePage = () => {
             "md:text-lg"
           )}
         >
-          Ready to make today productive?
+          {greeting === "Good Night"
+            ? "Have a great day tomorrow!"
+            : "Ready to make today productive?"}
         </p>
 
         {/* Start Day Button */}

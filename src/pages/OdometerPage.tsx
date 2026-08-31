@@ -18,13 +18,11 @@ const OdometerPage = () => {
     completeStep,
   } = useAppContext();
 
-  const [previewUrl, setPreviewUrl] =
-    useState<string | null>(null);
-
-  const [isUploaded, setIsUploaded] =
-    useState<boolean>(false);
-
-  const [isUploading, setIsUploading] = useState(false);
+  const [state, setState] = useState({
+    previewUrl: null as string | null,
+    isUploaded: false,
+    isUploading: false,
+  });
 
   const form = useForm({
     defaultValues: {
@@ -32,7 +30,7 @@ const OdometerPage = () => {
     },
 
     onSubmit: async () => {
-      if (!isUploaded) {
+      if (!state.isUploaded) {
         return;
       }
 
@@ -47,7 +45,9 @@ const OdometerPage = () => {
   const handleUpload = async (
     odometerImage: File
   ) => {
-    setIsUploading(true);
+    setState((prev)=>({
+      ...prev, isUploading:true,
+    }));
 
     try {
       await new Promise((res, rej) => {
@@ -61,22 +61,31 @@ const OdometerPage = () => {
           odometerImage
         );
 
-        setIsUploaded(true);
+        setState((prev)=>({
+          ...prev,
+          isUploaded:true,
+        }));
       });
     } catch {
-      setIsUploaded(false);
+      setState((prev)=>({
+        ...prev,
+        isUploaded:false,
+      }));
     } finally {
-      setIsUploading(false);
+      setState((prev)=>({
+        ...prev,
+        isUploading:false,
+      }));
     }
   };
 
   useEffect(() => {
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
+      if (state.previewUrl) {
+        URL.revokeObjectURL(state.previewUrl);
       }
     };
-  }, [previewUrl]);
+  }, [state.previewUrl]);
 
   return (
     <main
@@ -175,11 +184,14 @@ const OdometerPage = () => {
 
                   // New image has not been
                   // uploaded yet.
-                  setIsUploaded(false);
+                  setState((prev)=>({
+                    ...prev,
+                    isUploaded:false,
+                  }));
 
-                  if (previewUrl) {
+                  if (state.previewUrl) {
                     URL.revokeObjectURL(
-                      previewUrl
+                      state.previewUrl
                     );
                   }
 
@@ -187,11 +199,17 @@ const OdometerPage = () => {
                     const newPreviewUrl =
                       URL.createObjectURL(file);
 
-                    setPreviewUrl(
-                      newPreviewUrl
+                    setState((
+                      prev)=>({
+                        ...prev,
+                        previewUrl:newPreviewUrl,
+                      })
                     );
                   } else {
-                    setPreviewUrl(null);
+                    setState((prev)=>({
+                      ...prev,
+                      previewUrl:null,
+                    }));
                   }
                 }}
               />
@@ -245,10 +263,10 @@ const OdometerPage = () => {
             Odometer Preview
           </h2>
 
-          {previewUrl ? (
+          {state.previewUrl ? (
             <div className="flex justify-center">
               <img
-                src={previewUrl}
+                src={state.previewUrl}
                 alt="Vehicle Odometer Preview"
                 className={cn(
                   "h-52 w-full",
@@ -296,8 +314,8 @@ const OdometerPage = () => {
               type="button"
               disabled={
                 !odometerImage ||
-                isUploaded ||
-                isUploading
+                state.isUploaded ||
+                state.isUploading
               }
               onClick={async () => {
                 if (!odometerImage) {
@@ -318,8 +336,8 @@ const OdometerPage = () => {
                 "sm:text-lg",
 
                 odometerImage &&
-                !isUploaded &&
-                !isUploading && [
+                !state.isUploaded &&
+                !state.isUploading && [
                   "bg-emerald-600",
                   "text-white",
                   "shadow-md",
@@ -329,17 +347,17 @@ const OdometerPage = () => {
                 ],
 
                 (!odometerImage ||
-                  isUploaded ||
-                  isUploading) && [
+                  state.isUploaded ||
+                  state.isUploading) && [
                   "cursor-not-allowed",
                   "bg-slate-300",
                   "text-slate-500",
                 ]
               )}
             >
-              {isUploading
+              {state.isUploading
                 ? "Please Wait..."
-                : isUploaded
+                : state.isUploaded
                   ? "Odometer Uploaded"
                   : "Upload"}
             </button>
@@ -348,7 +366,7 @@ const OdometerPage = () => {
 
         {/* SUCCESS MESSAGE */}
 
-        {isUploaded && (
+        {state.isUploaded && (
           <p
             className={cn(
               "mt-3",
@@ -374,8 +392,8 @@ const OdometerPage = () => {
             <button
               type="submit"
               disabled={
-                !isUploaded ||
-                isUploading ||
+                !state.isUploaded ||
+                state.isUploading ||
                 isSubmitting ||
                 completedStep >= 2
               }
@@ -388,8 +406,8 @@ const OdometerPage = () => {
                 "transition-all duration-200",
                 "sm:text-lg",
 
-                isUploaded &&
-                !isUploading &&
+                state.isUploaded &&
+                !state.isUploading &&
                 !isSubmitting &&
                 completedStep < 2 && [
                   "bg-blue-600",
@@ -400,8 +418,8 @@ const OdometerPage = () => {
                   "active:scale-[0.98]",
                 ],
 
-                (!isUploaded ||
-                  isUploading ||
+                (!state.isUploaded ||
+                  state.isUploading ||
                   isSubmitting ||
                   completedStep >= 2) && [
                   "cursor-not-allowed",
@@ -411,8 +429,8 @@ const OdometerPage = () => {
               )}
             >
               {isSubmitting
-                  ? "Please Wait..."
-                  : "Next"}
+                ? "Please Wait..."
+                : "Next"}
             </button>
           )}
         </form.Subscribe>

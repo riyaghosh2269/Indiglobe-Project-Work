@@ -9,10 +9,11 @@ import { cn } from "../utils/cn";
 const SelfiePage = () => {
     const { saveSelfie, completedStep, completeStep } = useAppContext();
 
-    const [previewUrl, setPreviewUrl] =
-        useState<string | null>(null);
-    const [isUploaded, setIsUploaded] = useState(false);
-    const [isUploading, setIsUploading] = useState(false);
+    const [state, setState] = useState({
+        previewUrl: null as string | null,
+        isUploaded: false,
+        isUploading: false,
+    });
 
 
     const form = useForm({
@@ -23,7 +24,7 @@ const SelfiePage = () => {
         onSubmit: async () => {
 
 
-            if (!isUploaded) {
+            if (!state.isUploaded) {
                 return;
             }
             completeStep(1);
@@ -33,8 +34,13 @@ const SelfiePage = () => {
             // in the next step.
         },
     });
-    const handleUpload = async (selfie: File) => {
-        setIsUploading(true);
+    const handleUpload = async (
+        selfie: File
+    ) => {
+        setState((prev) => ({
+            ...prev,
+            isUploading: true,
+        }));
 
         try {
             await new Promise((res, rej) => {
@@ -45,23 +51,33 @@ const SelfiePage = () => {
                 }, 2000);
             }).then(() => {
                 saveSelfie(selfie);
-                setIsUploaded(true);
+
+                setState((prev) => ({
+                    ...prev,
+                    isUploaded: true,
+                }));
             });
         } catch {
-            setIsUploaded(false);
+            setState((prev) => ({
+                ...prev,
+                isUploaded: false,
+            }));
         } finally {
-            setIsUploading(false);
+            setState((prev) => ({
+                ...prev,
+                isUploading: false,
+            }));
         }
     };
 
     // Clean up preview URL
     useEffect(() => {
         return () => {
-            if (previewUrl) {
-                URL.revokeObjectURL(previewUrl);
+            if (state.previewUrl) {
+                URL.revokeObjectURL(state.previewUrl);
             }
         };
-    }, [previewUrl]);
+    }, [state.previewUrl]);
 
     return (
         <main
@@ -152,27 +168,26 @@ const SelfiePage = () => {
                                     const file =
                                         event.target.files?.[0] ?? null;
 
-                                    if (!file) return
+                                    if (!file) {
+                                        return;
+                                    }
 
                                     field.handleChange(file);
-                                    setIsUploaded(false);
 
-                                    if (previewUrl) {
+                                    if (state.previewUrl) {
                                         URL.revokeObjectURL(
-                                            previewUrl
+                                            state.previewUrl
                                         );
                                     }
 
-                                    if (file) {
-                                        const newPreviewUrl =
-                                            URL.createObjectURL(file);
+                                    const newPreviewUrl =
+                                        URL.createObjectURL(file);
 
-                                        setPreviewUrl(
-                                            newPreviewUrl
-                                        );
-                                    } else {
-                                        setPreviewUrl(null);
-                                    }
+                                    setState((prev) => ({
+                                        ...prev,
+                                        previewUrl: newPreviewUrl,
+                                        isUploaded: false,
+                                    }));
                                 }}
                             />
 
@@ -225,10 +240,10 @@ const SelfiePage = () => {
                         Selfie Preview
                     </h2>
 
-                    {previewUrl ? (
+                    {state.previewUrl ? (
                         <div className="flex justify-center">
                             <img
-                                src={previewUrl}
+                                src={state.previewUrl}
                                 alt="Selfie Preview"
                                 className={cn(
                                     "h-52 w-52",
@@ -269,8 +284,8 @@ const SelfiePage = () => {
                             type="button"
                             disabled={
                                 !selfie ||
-                                isUploaded ||
-                                isUploading
+                                state.isUploaded ||
+                                state.isUploading
                             }
                             onClick={async () => {
                                 if (!selfie) {
@@ -289,8 +304,8 @@ const SelfiePage = () => {
                                 "sm:text-lg",
 
                                 selfie &&
-                                !isUploaded &&
-                                !isUploading && [
+                                !state.isUploaded &&
+                                !state.isUploading && [
                                     "bg-emerald-600",
                                     "text-white",
                                     "shadow-md",
@@ -300,23 +315,23 @@ const SelfiePage = () => {
                                 ],
 
                                 (!selfie ||
-                                    isUploaded ||
-                                    isUploading) && [
+                                    state.isUploaded ||
+                                    state.isUploading) && [
                                     "cursor-not-allowed",
                                     "bg-slate-300",
                                     "text-slate-500",
                                 ]
                             )}
                         >
-                            {isUploading
+                            {state.isUploading
                                 ? "Please Wait..."
-                                : isUploaded
+                                : state.isUploaded
                                     ? "Selfie Uploaded"
                                     : "Upload"}
                         </button>
                     )}
                 </form.Subscribe>
-                {isUploaded && (
+                {state.isUploaded && (
                     <p
                         className={cn(
                             "mt-3",
@@ -340,7 +355,7 @@ const SelfiePage = () => {
                         <button
                             type="submit"
                             disabled={
-                                !isUploaded || isUploading || isSubmitting
+                                !state.isUploaded || state.isUploading || isSubmitting
                             }
                             className={cn(
                                 "mt-8",
@@ -351,8 +366,8 @@ const SelfiePage = () => {
                                 "transition-all duration-200",
                                 "sm:text-lg",
 
-                                isUploaded &&
-                                !isUploading&&
+                                state.isUploaded &&
+                                !state.isUploading &&
                                 !isSubmitting && [
                                     "bg-blue-600",
                                     "text-white",
@@ -362,8 +377,8 @@ const SelfiePage = () => {
                                     "active:scale-[0.98]",
                                 ],
 
-                                (!isUploaded ||
-                                    isUploading || isSubmitting) && [
+                                (!state.isUploaded ||
+                                    state.isUploading || isSubmitting) && [
                                     "cursor-not-allowed",
                                     "bg-slate-300",
                                     "text-slate-500",
